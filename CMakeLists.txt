@@ -6,8 +6,7 @@ if(NOT WIN32)
 endif()
 
 add_library(rnd_tcp
-    src/tcp_socket.cpp
-    src/tcp_transfer.cpp
+    src/tcp.cpp
     src/tcp_console.cpp
 )
 target_compile_features(rnd_tcp PUBLIC cxx_std_17)
@@ -18,10 +17,12 @@ if(MSVC)
     target_compile_options(rnd_tcp PRIVATE /W4 /utf-8)
 endif()
 
-foreach(role IN ITEMS client server)
-    add_executable(tcp_${role} src/tcp_${role}.cpp)
-    target_link_libraries(tcp_${role} PRIVATE rnd_tcp)
-    if(MINGW)
-        target_link_options(tcp_${role} PRIVATE -municode)
-    endif()
-endforeach()
+add_executable(tcp_client src/tcp_client.cpp)
+add_executable(tcp_server src/tcp_server.cpp)
+target_link_libraries(tcp_client PRIVATE rnd_tcp)
+target_link_libraries(tcp_server PRIVATE rnd_tcp)
+
+if(MINGW)
+    target_link_options(tcp_client PRIVATE -municode)
+    target_link_options(tcp_server PRIVATE -municode)
+endif()

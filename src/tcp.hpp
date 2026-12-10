@@ -5,6 +5,8 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
+#include <optional>
 #include <string>
 
 namespace rnd {
@@ -38,5 +40,15 @@ private:
     SOCKET socket_;
     std::atomic<bool> stopped_{false};
 };
+
+struct ReceivedFile {
+    std::filesystem::path path;
+    std::uint32_t size;
+};
+
+// One sender and one receiver can run on the same connection at the same time.
+std::uint32_t send_file(TcpSocket& peer, const std::filesystem::path& path);
+std::optional<ReceivedFile> receive_file(TcpSocket& peer,
+                                         const std::filesystem::path& directory);
 
 }
