@@ -1,0 +1,12 @@
+#define ID_WINDOW 100
+#define ID_TITLE 101
+#define ID_ADDRESS 102
+#define ID_PORT 103
+#define ID_START 104
+#define ID_FOLDER 105
+#define ID_BROWSE 106
+#define ID_FILE 107
+#define ID_CHOOSE 108
+#define ID_SEND 109
+#define ID_LOG 110
+#define ID_STATUS 111

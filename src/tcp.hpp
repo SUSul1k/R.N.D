@@ -25,19 +25,23 @@ public:
     TcpSocket(TcpSocket&& other) noexcept;
     TcpSocket& operator=(const TcpSocket&) = delete;
 
-    static TcpSocket connect_to(const std::wstring& address, std::uint16_t port);
+    static TcpSocket connect_to(const std::wstring& address, std::uint16_t port,
+                                const std::atomic<bool>* cancel = nullptr);
     static TcpSocket listen_on(const std::wstring& address, std::uint16_t port);
-    TcpSocket accept_peer() const;
+    TcpSocket accept_peer(const std::atomic<bool>* cancel = nullptr) const;
 
     void send_all(const char* data, std::size_t size) const;
     bool read_exact(char* data, std::size_t size) const;
+    void cancel_when(const std::atomic<bool>& flag) { cancel_ = &flag; }
     void stop() noexcept;
 
 private:
     explicit TcpSocket(SOCKET socket);
-    void wait_ready(bool writing, bool connecting = false) const;
+    void wait_ready(bool writing, bool connecting = false,
+                    const std::atomic<bool>* cancel = nullptr) const;
 
     SOCKET socket_;
+    const std::atomic<bool>* cancel_ = nullptr;
     std::atomic<bool> stopped_{false};
 };
 

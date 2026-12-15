@@ -2,27 +2,33 @@ cmake_minimum_required(VERSION 3.16)
 project(RND LANGUAGES CXX)
 
 if(NOT WIN32)
-    message(FATAL_ERROR "The TCP starter uses Winsock and builds on Windows.")
+    message(FATAL_ERROR "R.N.D uses Winsock and runs on Windows.")
 endif()
 
-add_library(rnd_tcp
+enable_language(RC)
+add_library(rnd
     src/tcp.cpp
     src/tcp_console.cpp
+    src/udp.cpp
+    src/window.cpp
 )
-target_compile_features(rnd_tcp PUBLIC cxx_std_17)
-target_compile_definitions(rnd_tcp PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN)
-target_link_libraries(rnd_tcp PRIVATE ws2_32)
+target_compile_features(rnd PUBLIC cxx_std_17)
+target_compile_definitions(rnd PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
+target_link_libraries(rnd PRIVATE ws2_32 comdlg32 shell32 ole32 gdi32 user32)
 
 if(MSVC)
-    target_compile_options(rnd_tcp PRIVATE /W4 /utf-8)
+    target_compile_options(rnd PRIVATE /W4 /utf-8)
 endif()
 
-add_executable(tcp_client src/tcp_client.cpp)
-add_executable(tcp_server src/tcp_server.cpp)
-target_link_libraries(tcp_client PRIVATE rnd_tcp)
-target_link_libraries(tcp_server PRIVATE rnd_tcp)
+foreach(app IN ITEMS tcp_client tcp_server udp_client udp_server)
+    add_executable(${app} src/${app}.cpp src/window.rc)
+    target_link_libraries(${app} PRIVATE rnd)
+    if(MINGW)
+        target_link_options(${app} PRIVATE -municode)
+    endif()
+endforeach()
 
-if(MINGW)
-    target_link_options(tcp_client PRIVATE -municode)
-    target_link_options(tcp_server PRIVATE -municode)
-endif()
+# Отдельная проверка повтора потерянной части UDP.
+add_executable(udp_check EXCLUDE_FROM_ALL tests/udp_check.cpp)
+target_include_directories(udp_check PRIVATE src)
+target_link_libraries(udp_check PRIVATE rnd)

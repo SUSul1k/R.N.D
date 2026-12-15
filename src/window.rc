@@ -1,0 +1,26 @@
+#pragma code_page(65001)
+#include <windows.h>
+#include "window.h"
+
+ID_WINDOW DIALOGEX 0, 0, 336, 276
+STYLE DS_SETFONT | DS_CENTER | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
+CAPTION "R.N.D"
+FONT 10, "Segoe UI"
+BEGIN
+    LTEXT "Передача файлов", ID_TITLE, 12, 9, 195, 21
+    RTEXT "Не подключено", ID_STATUS, 205, 14, 119, 14
+    LTEXT "IPv4-адрес сервера", -1, 12, 36, 132, 12
+    EDITTEXT ID_ADDRESS, 12, 50, 132, 19, ES_AUTOHSCROLL
+    LTEXT "Порт", -1, 152, 36, 52, 12
+    EDITTEXT ID_PORT, 152, 50, 54, 19, ES_NUMBER | ES_AUTOHSCROLL
+    DEFPUSHBUTTON "Подключиться", ID_START, 215, 48, 109, 23
+    LTEXT "Папка для полученных файлов", -1, 12, 79, 210, 12
+    EDITTEXT ID_FOLDER, 12, 93, 194, 19, ES_AUTOHSCROLL
+    PUSHBUTTON "Обзор…", ID_BROWSE, 215, 91, 109, 23
+    LTEXT "Файл для отправки", -1, 12, 122, 200, 12
+    EDITTEXT ID_FILE, 12, 136, 194, 19, ES_AUTOHSCROLL
+    PUSHBUTTON "Выбрать файл…", ID_CHOOSE, 215, 134, 109, 23
+    LTEXT "Журнал", -1, 12, 168, 130, 12
+    PUSHBUTTON "Отправить", ID_SEND, 215, 163, 109, 23
+    EDITTEXT ID_LOG, 12, 192, 312, 72, ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL
+END
