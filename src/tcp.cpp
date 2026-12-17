@@ -1,7 +1,6 @@
 #include "tcp.hpp"
 
 #include <ws2tcpip.h>
-#include "file_io.hpp"
 
 #include <algorithm>
 #include <array>
@@ -12,19 +11,21 @@
 #include <string_view>
 #include <utility>
 
+#include "file_io.hpp"
+
 namespace rnd {
 
 namespace {
 
 std::runtime_error socket_error(const char* action, int code = WSAGetLastError()) {
-    return std::runtime_error(std::string(action) + " failed (Winsock " +
-                              std::to_string(code) + ")");
+    return std::runtime_error(std::string(action) + " failed (Winsock " + std::to_string(code) +
+                              ")");
 }
 
 sockaddr_in ipv4_address(const std::wstring& address, std::uint16_t port) {
     sockaddr_in endpoint{};
     endpoint.sin_family = AF_INET;
-    endpoint.sin_port = htons(port);
+    endpoint.sin_port   = htons(port);
     if (InetPtonW(AF_INET, address.c_str(), &endpoint.sin_addr) != 1) {
         throw std::invalid_argument("Expected a numeric IPv4 address");
     }
@@ -36,7 +37,7 @@ int socket_buffer_size(std::size_t size) {
     return static_cast<int>(std::min(size, max_size));
 }
 
-}
+}  // namespace
 
 WinsockSession::WinsockSession() {
     WSADATA data{};
@@ -70,22 +71,23 @@ TcpSocket::~TcpSocket() {
 
 TcpSocket::TcpSocket(TcpSocket&& other) noexcept
     : socket_(std::exchange(other.socket_, INVALID_SOCKET)),
-      cancel_(other.cancel_), stopped_(other.stopped_.load()) {}
+      cancel_(other.cancel_),
+      stopped_(other.stopped_.load()) {}
 
 TcpSocket TcpSocket::connect_to(const std::wstring& address, std::uint16_t port,
                                 const std::atomic<bool>* cancel) {
     const auto endpoint = ipv4_address(address, port);
     TcpSocket peer(socket(AF_INET, SOCK_STREAM, IPPROTO_TCP));
-    if (connect(peer.socket_, reinterpret_cast<const sockaddr*>(&endpoint),
-                sizeof(endpoint)) == SOCKET_ERROR) {
+    if (connect(peer.socket_, reinterpret_cast<const sockaddr*>(&endpoint), sizeof(endpoint)) ==
+        SOCKET_ERROR) {
         if (WSAGetLastError() != WSAEWOULDBLOCK) {
             throw socket_error("Connecting");
         }
         peer.wait_ready(true, true, cancel);
-        int error = 0;
+        int error  = 0;
         int length = sizeof(error);
-        if (getsockopt(peer.socket_, SOL_SOCKET, SO_ERROR,
-                       reinterpret_cast<char*>(&error), &length) == SOCKET_ERROR) {
+        if (getsockopt(peer.socket_, SOL_SOCKET, SO_ERROR, reinterpret_cast<char*>(&error),
+                       &length) == SOCKET_ERROR) {
             throw socket_error("Reading connection status");
         }
         if (error != 0) {
@@ -98,8 +100,8 @@ TcpSocket TcpSocket::connect_to(const std::wstring& address, std::uint16_t port,
 TcpSocket TcpSocket::listen_on(const std::wstring& address, std::uint16_t port) {
     const auto endpoint = ipv4_address(address, port);
     TcpSocket listener(socket(AF_INET, SOCK_STREAM, IPPROTO_TCP));
-    if (bind(listener.socket_, reinterpret_cast<const sockaddr*>(&endpoint),
-             sizeof(endpoint)) == SOCKET_ERROR) {
+    if (bind(listener.socket_, reinterpret_cast<const sockaddr*>(&endpoint), sizeof(endpoint)) ==
+        SOCKET_ERROR) {
         throw socket_error("Binding");
     }
     if (listen(listener.socket_, 1) == SOCKET_ERROR) {
@@ -180,7 +182,7 @@ void TcpSocket::stop() noexcept {
 }
 
 constexpr std::size_t block_bytes = 64 * 1024;
-using Header = std::array<char, sizeof(std::uint32_t) + name_bytes>;
+using Header                      = std::array<char, sizeof(std::uint32_t) + name_bytes>;
 
 std::uint32_t send_file(TcpSocket& peer, const fs::path& path) {
     const auto name = path.filename().u8string();
@@ -198,7 +200,7 @@ std::uint32_t send_file(TcpSocket& peer, const fs::path& path) {
         throw std::invalid_argument("File is too large for the 4-byte size field");
     }
 
-    const auto size = static_cast<std::uint32_t>(length);
+    const auto size         = static_cast<std::uint32_t>(length);
     const auto network_size = htonl(size);
     Header header{};
     std::memcpy(header.data(), &network_size, sizeof(network_size));
@@ -271,4 +273,4 @@ std::optional<ReceivedFile> receive_file(TcpSocket& peer, const fs::path& direct
     }
 }
 
-}
+}  // namespace rnd

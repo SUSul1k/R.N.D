@@ -1,7 +1,5 @@
 #include "tcp_console.hpp"
 
-#include "tcp.hpp"
-
 #include <fcntl.h>
 #include <io.h>
 
@@ -10,6 +8,8 @@
 #include <stdexcept>
 #include <string>
 #include <thread>
+
+#include "tcp.hpp"
 
 namespace rnd {
 namespace {
@@ -98,7 +98,7 @@ int transfer_session(TcpSocket& peer, const fs::path& directory) {
     return receive_failed ? 1 : status;
 }
 
-}
+}  // namespace
 
 int run_console(int argc, wchar_t* argv[], bool server) {
     _setmode(_fileno(stdin), _O_U16TEXT);
@@ -111,17 +111,17 @@ int run_console(int argc, wchar_t* argv[], bool server) {
     }
     try {
         std::wstring address = L"127.0.0.1";
-        std::uint16_t port = 9000;
-        fs::path directory = server ? L"received/server" : L"received/client";
+        std::uint16_t port   = 9000;
+        fs::path directory   = server ? L"received/server" : L"received/client";
         if (argc == 4) {
-            address = argv[1];
-            std::size_t parsed = 0;
+            address                      = argv[1];
+            std::size_t parsed           = 0;
             const std::wstring port_text = argv[2];
-            const auto value = std::stoul(port_text, &parsed);
+            const auto value             = std::stoul(port_text, &parsed);
             if (parsed != port_text.size() || value == 0 || value > 65535) {
                 throw std::invalid_argument("Port must be in the range 1 to 65535");
             }
-            port = static_cast<std::uint16_t>(value);
+            port      = static_cast<std::uint16_t>(value);
             directory = argv[3];
         }
         directory = fs::absolute(directory);
@@ -136,4 +136,4 @@ int run_console(int argc, wchar_t* argv[], bool server) {
     }
 }
 
-}
+}  // namespace rnd

@@ -1,0 +1,42 @@
+---
+Language: Cpp
+BasedOnStyle: Google
+
+# Отступы
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ContinuationIndentWidth: 4
+
+# Длина строки
+ColumnLimit: 100
+
+# Скобки
+BreakBeforeBraces: Attach
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+
+# Указатели и ссылки
+PointerAlignment: Left          # int* p, а не int *p
+DerivePointerAlignment: false
+
+# include
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+
+# namespace
+NamespaceIndentation: None
+CompactNamespaces: false
+
+# Выравнивание
+AlignAfterOpenBracket: Align
+AlignConsecutiveAssignments: true
+AlignConsecutiveDeclarations: false
+AlignTrailingComments: true
+
+# Прочее
+FixNamespaceComments: true
+SpaceAfterTemplateKeyword: false
+Standard: c++17
+...
