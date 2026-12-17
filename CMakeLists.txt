@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
 project(RND LANGUAGES CXX)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 if(NOT WIN32)
     message(FATAL_ERROR "R.N.D uses Winsock and runs on Windows.")
 endif()
@@ -32,3 +34,5 @@ endforeach()
 add_executable(udp_check EXCLUDE_FROM_ALL tests/udp_check.cpp)
 target_include_directories(udp_check PRIVATE src)
 target_link_libraries(udp_check PRIVATE rnd)
+
+set(CMAKE_CXX_CLANG_TIDY "clang-tidy")
