@@ -1,3 +1,5 @@
 /build/
 /received/
 /.vs/
+
+/out # for Visual Studio 

@@ -1,6 +1,7 @@
 #include "tcp.hpp"
 
 #include <ws2tcpip.h>
+#include "file_io.hpp"
 
 #include <algorithm>
 #include <array>
@@ -10,8 +11,6 @@
 #include <stdexcept>
 #include <string_view>
 #include <utility>
-
-#include "file_io.hpp"
 
 namespace rnd {
 

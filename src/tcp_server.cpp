@@ -1,5 +1,5 @@
-#include "session.hpp"
 #include "tcp_console.hpp"
+#include "session.hpp"
 
 int wmain(int argc, wchar_t* argv[]) {
     if (argc == 1)

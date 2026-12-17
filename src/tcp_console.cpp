@@ -1,4 +1,5 @@
 #include "tcp_console.hpp"
+#include "tcp.hpp"
 
 #include <fcntl.h>
 #include <io.h>
@@ -8,8 +9,6 @@
 #include <stdexcept>
 #include <string>
 #include <thread>
-
-#include "tcp.hpp"
 
 namespace rnd {
 namespace {

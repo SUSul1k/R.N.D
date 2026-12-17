@@ -21,10 +21,6 @@ AllowShortLoopsOnASingleLine: false
 PointerAlignment: Left          # int* p, а не int *p
 DerivePointerAlignment: false
 
-# include
-SortIncludes: CaseSensitive
-IncludeBlocks: Regroup
-
 # namespace
 NamespaceIndentation: None
 CompactNamespaces: false

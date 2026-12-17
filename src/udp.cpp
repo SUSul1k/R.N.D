@@ -1,15 +1,15 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 
+#include "file_io.hpp"
+#include "session.hpp"
+
 #include <chrono>
 #include <cstring>
 #include <fstream>
 #include <limits>
 #include <optional>
 #include <random>
-
-#include "file_io.hpp"
-#include "session.hpp"
 
 namespace rnd {
 namespace {
